@@ -2,8 +2,8 @@ name: Update download counts
 
 # Dalamud only shows a download count for a custom repository when pluginmaster.json carries one.
 # Each plugin's count is the sum of the downloads of its release assets (tags "<InternalName>-...").
-# Plugins listed in $externallyCounted publish from their own release repository and keep their count up to date
-# themselves (their total includes the retained releases here), so this job must not overwrite it.
+# Plugins in $earlierDownloads also published elsewhere before: the package ZIPs of their old release repository and
+# a fixed total of release assets that were deleted are added to their count here.
 on:
   schedule:
     - cron: "17 6 * * *"
@@ -36,16 +36,30 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Could not list the releases of $env:REPOSITORY" }
           $releases = @($lines | ForEach-Object { $_ | ConvertFrom-Json })
 
-          $externallyCounted = @("EurekaSuite")
+          # EurekaSuite released from Kyuuso/EurekaSuite-releases up to 2.9.21. Its 27 retired downloads are the
+          # EurekaSuite ZIPs deleted from this repository on 2026-10-19 (they shipped a PDB), read just before deletion.
+          $earlierDownloads = @{
+              EurekaSuite = @{ Repository = "Kyuuso/EurekaSuite-releases"; Retired = 27 }
+          }
           $changed = $false
           foreach ($entry in $pm) {
-              if ($entry.InternalName -in $externallyCounted) { continue }
               $prefix = "$($entry.InternalName)-"
               $own = @($releases | Where-Object { $_.tag.StartsWith($prefix) })
+              $earlier = $earlierDownloads[$entry.InternalName]
               # Plugins without release assets keep whatever count they already have
-              if ($own.Count -eq 0) { continue }
+              if ($own.Count -eq 0 -and -not $earlier) { continue }
 
               $total = [int64](($own | Measure-Object -Property downloads -Sum).Sum)
+              if ($earlier) {
+                  # Only the plugin's package ZIPs count, not manifests or icons
+                  $zips = gh api "repos/$($earlier.Repository)/releases" --paginate --jq '.[] | .assets[] | {name, download_count} | tojson'
+                  if ($LASTEXITCODE -ne 0) { throw "Could not list the releases of $($earlier.Repository)" }
+                  $pattern = '^' + [regex]::Escape($entry.InternalName) + '-v\d+\.\d+\.\d+(-preview)?\.zip$'
+                  foreach ($asset in @($zips | ForEach-Object { $_ | ConvertFrom-Json })) {
+                      if ($asset.name -match $pattern) { $total += [int64]$asset.download_count }
+                  }
+                  $total += [int64]$earlier.Retired
+              }
               Write-Host "$($entry.InternalName): $total downloads"
               if ($entry.DownloadCount -ne $total) {
                   $entry | Add-Member -NotePropertyName DownloadCount -NotePropertyValue $total -Force
