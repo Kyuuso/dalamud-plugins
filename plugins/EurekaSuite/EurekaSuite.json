@@ -2,10 +2,10 @@
   "Author": "Kyuuso",
   "Name": "Eureka Suite",
   "InternalName": "EurekaSuite",
-  "AssemblyVersion": "2.0.0.0",
-  "TestingAssemblyVersion": "2.0.0.0",
+  "AssemblyVersion": "2.2.1.0",
+  "TestingAssemblyVersion": "2.2.1.0",
   "Punchline": "All-in-one Eureka suite: aggro radars, live tracker sync, bunny helpers and Logos & Loot errands.",
-  "Description": "All-in-one quality-of-life suite for Eureka (Anemos, Pagos, Pyros, Hydatos). Features lethal aggro radar visualizers (sleeping dragon sound aggro, low HP blood aggro, sprite magic aggro, vision cones, combat cast alerts), real-time ffxiv-eureka.com Phoenix WebSocket tracker synchronization, bunny FATE timer and coffer markers, and Logos & Loot errands. Bunny FATE automation is unlocked by a privately granted access package.",
+  "Description": "All-in-one quality-of-life suite for Eureka (Anemos, Pagos, Pyros, Hydatos). Features lethal aggro radar visualizers (sleeping dragon sound aggro, low HP blood aggro, sprite magic aggro, vision cones, combat cast alerts), real-time ffxiv-eureka.com Phoenix WebSocket tracker synchronization, bunny FATE timer and coffer markers, and Logos & Loot errands. Bunny FATE automation is unlocked by a privately granted access package.\n\nTesting builds come first: fixes and new features reach them several times a week, while the release build is updated only now and then. They can break more often, but they are the builds we recommend and work on. To get them: type /xlsettings, open the Experimental tab, tick \"Get plugin testing builds\" and save. Then in /xlplugins, under Installed Plugins, right click Eureka Suite, select \"Receive plugin testing versions\" and update it.",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,
   "IconUrl": "https://raw.githubusercontent.com/Kyuuso/dalamud-plugins/main/plugins/EurekaSuite/images/icon.png",
@@ -23,35 +23,6 @@
     "pagos",
     "pyros",
     "hydatos"
-  ]
+  ],
+  "Changelog": "2.2.1, changes since 2.2.0:\n- Once per game session, a little after you log in, a chat line says how to switch to the testing builds. They get fixes and new features several times a week (testing is at 2.9.24 now), while this release build is updated only now and then. Nothing else changed in this build."
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
